@@ -3,14 +3,24 @@
 {
   services.adguardhome = {
     enable = true;
-    host = "192.168.1.30";
+    # Bind to all interfaces (0.0.0.0) instead of the LAN IP: the IP
+    # only arrives once DHCP completes, and binding to a specific address
+    # makes AdGuardHome crash at boot ("bind: cannot assign requested
+    # address") and on every network flap. 0.0.0.0 always exists.
+    # Clients still reach it at http://192.168.1.30:3000 and :53.
+    host = "0.0.0.0";
     port = 3000;
 
-    mutableSettings = true;
+    # Nix is the source of truth: this yaml is regenerated from the
+    # settings below on every service start. Change things HERE + rebuild,
+    # NOT in the web UI (web UI changes get wiped on restart).
+    mutableSettings = false;
+
+    openFirewall = true;
 
     settings = {
       dns = {
-        bind_hosts = [ "192.168.1.30" ];
+        bind_hosts = [ "0.0.0.0" ];
         port = 53;
 
         upstream_dns = [
@@ -40,7 +50,4 @@
       ];
     };
   };
-
-  networking.firewall.allowedTCPPorts = [ 53 3000 ];
-  networking.firewall.allowedUDPPorts = [ 53 ];
 }
