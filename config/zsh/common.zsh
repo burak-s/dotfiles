@@ -11,6 +11,18 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'
 bindkey '^[[C' autosuggest-accept
 bindkey '^[[F' autosuggest-accept
 
+# eastwood temasina kullanici@makine ekle (SSH'de hangi cihazda/hesapta oldugunu goster).
+# shell.zsh omz'den once yuklendigi icin hook, tema PROMPT'u kurduktan sonra calisir.
+# Renk eastwood'un kose dizisiyle ayni cyan; guard her redraw'de tekrar eklenmesin.
+autoload -Uz add-zsh-hook
+eastwood_host() {
+  # Tek tırnak: $fg[cyan] expand edilmesin, literal kalsın.
+  # Guard da aynı literal'e baksın ki her redraw'de tekrar eklenmesin.
+  [[ $PROMPT != *'fg[cyan]%}%n@%m'* ]] && \
+    PROMPT='%{$fg[cyan]%}%n@%m%{$reset_color%} '"$PROMPT"
+}
+add-zsh-hook precmd eastwood_host
+
 # Makineye ozel SDK yollari ve otomatik ssh-agent baslatma alinmadi.
 typeset -U path PATH
 path=("$HOME/.local/bin" $path)
