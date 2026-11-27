@@ -14,6 +14,7 @@ vim.pack.add({
   { src = gh('lewis6991/gitsigns.nvim') },
   { src = gh('sindrets/diffview.nvim') },
   { src = gh('ibhagwan/fzf-lua') },
+  { src = gh('akinsho/bufferline.nvim') },   -- açık dosyaları tıklanabilir sekmelerde göster
   { src = gh('nvim-tree/nvim-tree.lua') },    -- dosya agaci + git durum renkleri
   { src = gh('echasnovski/mini.nvim') },
   { src = gh('olimorris/onedarkpro.nvim') }, -- tema: Zed'deki One Dark (Atom One Dark)
@@ -112,7 +113,7 @@ require('mason-lspconfig').setup({
   },
 })
 
--- mini.nvim: six tiny modules instead of six plugins.
+-- mini.nvim: küçük modüller, tek eklenti.
 require('mini.ai').setup()         -- a/i textobjects (function, class, argument...)
 require('mini.pairs').setup()      -- bracket/quote pairs
 require('mini.surround').setup({
@@ -127,9 +128,47 @@ require('mini.icons').setup()
 require('mini.move').setup()       -- Alt+h/j/k/l: satiri / gorsel secimi tasi
 require('mini.bufremove').setup()  -- buffer kapatirken pencere duzenini bozmaz
 require('mini.notify').setup()     -- vim.notify mesajlari icin duzgun bildirim penceresi
--- nvim-web-devicons bekleyen eklentiler icin ikon saglayici (fzf-lua picker'lari
--- dosya ikonlarini bundan aliyor).
+-- fzf-lua, bufferline ve nvim-tree için tek ikon sağlayıcı.
 MiniIcons.mock_nvim_web_devicons()
+
+local function close_file_tab(buf)
+  -- bufferline varsayılan olarak bdelete! kullanır; kaydedilmemiş işi silme.
+  MiniBufremove.delete(buf, false)
+end
+
+require('bufferline').setup({
+  options = {
+    mode = 'buffers',
+    auto_toggle_bufferline = false, -- Diffview için görünürlüğü git.lua yönetir
+    buffer_close_icon = '×',
+    show_close_icon = false, -- sadece dosya sekmelerindeki × kalsın
+    close_command = close_file_tab,
+    middle_mouse_command = close_file_tab,
+    right_mouse_command = false,
+    custom_filter = function(buf) return vim.bo[buf].buftype == '' end,
+    offsets = { { filetype = 'NvimTree', text = 'Dosyalar', separator = true } },
+    left_mouse_command = function(buf)
+      -- Odak ağaçtaysa, tıklanan dosya ağacın yerine açılmasın.
+      if vim.bo.filetype == 'NvimTree' then
+        local editing_win
+        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+          local win_buf = vim.api.nvim_win_get_buf(win)
+          if vim.api.nvim_win_get_config(win).relative == '' and vim.bo[win_buf].buftype == '' then
+            editing_win = win
+            if win_buf == buf then break end
+          end
+        end
+        if editing_win then
+          vim.api.nvim_set_current_win(editing_win)
+        else
+          vim.cmd('rightbelow vsplit')
+        end
+      end
+      vim.cmd.buffer(buf)
+    end,
+  },
+})
+
 -- Durum cubugu: varsayilan mini.statusline sag tarafta satir/kolon, arama
 -- sayaci ve dosya tipi basiyor. Sag tarafi tamamen kaldirdik; solda kalani var.
 require('mini.statusline').setup({
@@ -151,7 +190,10 @@ require('mini.statusline').setup({
   },
 })
 
-require('fzf-lua').setup({ 'default-title' })
+require('fzf-lua').setup({
+  'default-title',
+  winopts = { width = 0.90, height = 0.88 },
+})
 
 -- dosya agaci: netrw yerine nvim-tree. Git durumu ikonlarda + dosya adini
 -- boyan: degistirilmis (yesil "*" degil, M), staged, untracked, ignored.
@@ -161,6 +203,7 @@ require('nvim-tree').setup({
   hijack_netrw = true,
   git = { enable = true, timeout = 500 },
   modified = { enable = true },       -- kaydedilmemis buffer degisiklikleri
+  update_focused_file = { enable = true }, -- picker'dan dosya açınca ağaçta da göster
   filters = { dotfiles = false, git_ignored = false },
   diagnostics = { enable = false },   -- agacta H/W linter harfleri olmasin; diagnostics buffer'da zaten var
   renderer = {
@@ -171,7 +214,7 @@ require('nvim-tree').setup({
   },
   actions = {
     open_file = {
-      quit_on_open = true,            -- dosya secince agac kapansin (eski <leader>e davranişi)
+      quit_on_open = false,           -- dosya seçilince ağaç açık kalsın
       resize_window = true,
     },
   },

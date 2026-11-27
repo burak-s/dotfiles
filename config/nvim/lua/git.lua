@@ -72,6 +72,22 @@ vim.keymap.set('n', '<leader>gt', guard(gs.toggle_current_line_blame), { desc = 
 
 require('diffview').setup({})
 
+-- Diffview kendi tabpage'inde açılır; editörün dosya sekmeleri diff panellerini değiştirmesin.
+local diffview_tabline = vim.api.nvim_create_augroup('UserDiffviewTabline', { clear = true })
+local function update_file_tabs()
+  vim.o.showtabline = vim.t.is_diffview and 0 or 2
+end
+vim.api.nvim_create_autocmd('User', {
+  group = diffview_tabline,
+  pattern = 'DiffviewViewEnter',
+  callback = function()
+    vim.t.is_diffview = true
+    update_file_tabs()
+  end,
+})
+vim.api.nvim_create_autocmd('TabEnter', { group = diffview_tabline, callback = update_file_tabs })
+update_file_tabs()
+
 -- ------------------------------------------------------- floating terminals
 
 -- Her komut/repo icin tek terminal: gizle/goster, oturumu oldurme.

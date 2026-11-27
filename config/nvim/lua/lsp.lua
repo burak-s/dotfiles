@@ -177,7 +177,15 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('n', '<leader>cr', function() require('fzf-lua').lsp_references() end, 'Referanslari bul (LSP)')
     map('n', '<leader>ci', function() require('fzf-lua').lsp_implementations() end, 'Implementasyona git (LSP)')
     map('n', '<leader>ct', vim.lsp.buf.type_definition, 'Tip tanimina git (LSP)')
-    map('n', '<leader>ch', vim.lsp.buf.hover, 'Hover / imza')
+    map('n', '<leader>ch', vim.lsp.buf.hover, 'İmleçteki sembolün belgesi')
+    map('n', '<leader>cs', vim.lsp.buf.signature_help, 'Fonksiyon imzası')
+    -- Sembol araması metin grep'inden ayrı: fonksiyon, tip, sınıf, vb.
+    if client and client:supports_method('textDocument/documentSymbol', ev.buf) then
+      map('n', '<leader>fo', function() require('fzf-lua').lsp_document_symbols() end, 'Dosyadaki semboller')
+    end
+    if client and client:supports_method('workspace/symbol', ev.buf) then
+      map('n', '<leader>fO', function() require('fzf-lua').lsp_live_workspace_symbols() end, 'Çalışma alanındaki semboller')
+    end
     map('n', '<leader>cf', function()
       format_buffer(ev.buf, true)
     end, 'Buffer formatla')
@@ -185,7 +193,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- K   = Vim: keywordprg           gr  = Vim: virtual replace
     -- gI  = Vim: satir basina insert  (hepsi varsayilanda kaldi)
 
-    -- built-in tamamlama: <C-n>/<C-p> ile gez, <C-y> ile kabul et
+    -- LSP tetikleyicileri (ör. nokta) dışında <C-x><C-o> ile elle iste.
+    -- Menüde <C-n>/<C-p> ile gez, <C-y> ile kabul et.
     if client and client:supports_method('textDocument/completion') then
       vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
     end

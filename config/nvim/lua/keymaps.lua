@@ -1,8 +1,8 @@
 -- ~/.config/nvim/lua/keymaps.lua
 --
--- KURAL: Vim/Neovim'in varsayılan olarak atadığı hiçbir tuş ezilmez.
--- Eklenen her şey <Space> (leader) altında; varsayılanlarla çakışamaz.
--- İstisna yok: gd, K, H, L, J, n, N, ]d, [d, <C-l>, <C-s>, <Esc> hepsi varsayılan.
+-- Varsayılan tuşları koru; kısayolları <Space> (leader) altında ekle.
+-- Normal mod istisnaları: <C-s> kaydeder, <C-z> askıya almak yerine geri alır.
+-- Insert modundaki <C-s> (LSP fonksiyon imzası) korunur.
 --
 -- Neovim 0.12'nin hazır verdikleri (map gerekmez, :h defaults):
 --   grn rename      gra code action   grr references    gri implementation
@@ -22,8 +22,10 @@ end
 -- ---------------------------------------------------------------- pickers
 map('n', '<leader><space>', fzf('files'), { desc = 'Dosyalar' })
 map('n', '<leader>ff', fzf('files'), { desc = 'Dosyalar' })
-map('n', '<leader>fg', fzf('live_grep'), { desc = 'Grep' })
-map('n', '<leader>fw', fzf('grep_cword'), { desc = 'Imlecteki kelimeyi grep' })
+map('n', '<leader>/', fzf('live_grep'), { desc = 'Projede metin ara (regex)' })
+map('n', '<leader>fg', fzf('live_grep'), { desc = 'Projede metin ara (regex)' })
+map('n', '<leader>fl', fzf('blines'), { desc = 'Bu buffer\'da satır ara' })
+map('n', '<leader>fw', fzf('grep_cword'), { desc = 'İmleçteki kelimeyi projede ara' })
 map('n', '<leader>fb', fzf('buffers'), { desc = 'Bufferlar' })
 map('n', '<leader>fr', fzf('oldfiles'), { desc = 'Son dosyalar' })
 map('n', '<leader>fR', fzf('resume'), { desc = 'Son picker' })
@@ -50,10 +52,23 @@ map('n', '<leader>E', '<Cmd>NvimTreeFindFile<CR>', { desc = 'Agacta bu dosyayi g
 -- ----------------------------------------------------------------- buffer
 -- mini.bufremove: buffer'i kapatir ama pencere duzenini bozmaz (bdelete gibi
 -- pencereleri kaydirmaz). bD = kaydedilmemis degisiklikleri zorla at.
-map('n', '<leader>bd', function() require('mini.bufremove').delete(0, false) end, { desc = 'Buffer kapat' })
-map('n', '<leader>bD', function() require('mini.bufremove').delete(0, true) end, { desc = 'Buffer kapat (zorla)' })
+local function file_tab_action(fn)
+  return function()
+    if vim.t.is_diffview then
+      vim.notify('Dosya sekmeleri Diffview içinde kapalı. Editöre dönmek için Space g x kullan.')
+      return
+    end
+    fn()
+  end
+end
+map('n', '<leader>bn', file_tab_action(vim.cmd.BufferLineCycleNext), { desc = 'Sonraki dosya sekmesi' })
+map('n', '<leader>bp', file_tab_action(vim.cmd.BufferLineCyclePrev), { desc = 'Önceki dosya sekmesi' })
+map('n', '<leader>bd', file_tab_action(function() require('mini.bufremove').delete(0, false) end), { desc = 'Dosya sekmesini kapat' })
+map('n', '<leader>bD', file_tab_action(function() require('mini.bufremove').delete(0, true) end), { desc = 'Dosya sekmesini kapat (zorla)' })
 
 -- --------------------------------------------------------- yaz / kaydet
+map('n', '<C-s>', '<Cmd>update<CR>', { desc = 'Değişiklikleri kaydet' })
+map('n', '<C-z>', 'u', { desc = 'Değişikliği geri al' })
 map('n', '<leader>ww', '<Cmd>write<CR>', { desc = 'Kaydet' })
 map('n', '<leader>wq', '<Cmd>wq<CR>', { desc = 'Kaydet ve cik' })
 map('n', '<leader>qq', '<Cmd>qa<CR>', { desc = 'Hepsini kapat' })
@@ -77,3 +92,15 @@ map('n', '<leader>lm', '<Cmd>Mason<CR>', { desc = 'Mason (sunucular)' })
 map('n', '<leader>lh', '<Cmd>checkhealth<CR>', { desc = 'checkhealth' })
 map('n', '<leader>lu', function() vim.pack.update() end, { desc = 'Pluginleri guncelle' })
 map('n', '<leader>ld', '<Cmd>lua vim.diagnostic.setloclist()<CR>', { desc = 'Diagnosticleri listeye al' })
+
+-- Space'e basıp bekleyince mevcut kısayolları göster (LSP dahil).
+require('mini.clue').setup({
+  triggers = { { mode = { 'n', 'x' }, keys = '<Leader>' } },
+  clues = {
+    { mode = 'n', keys = '<Leader>b', desc = '+Dosya sekmeleri' },
+    { mode = 'n', keys = '<Leader>f', desc = '+Ara' },
+    { mode = 'n', keys = '<Leader>c', desc = '+Kod / LSP' },
+    { mode = { 'n', 'x' }, keys = '<Leader>g', desc = '+Git' },
+  },
+  window = { delay = 350 },
+})

@@ -43,7 +43,11 @@ vim.fn.mkdir(undodir, 'p')
 o.undodir = undodir
 o.undofile = true
 
--- completion menu: <C-n>/<C-p> to navigate, <C-y> (or <CR>) to accept
+-- Yazarken açık buffer'lardan kelime öner; LSP önerileri lsp.lua'da.
+-- <C-n>/<C-p> ile gez, <C-y> ile kabul et, <C-e> ile menüyü kapat.
+o.autocomplete = true
+o.autocompletedelay = 150
+o.complete = '.,b'
 o.completeopt = { 'menuone', 'noselect', 'popup' }
 o.pumheight = 12
 
