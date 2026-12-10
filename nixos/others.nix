@@ -8,6 +8,7 @@
   users.users.burak.packages = with pkgs; [
     spotify
     discord-ptb
+    mongodb-compass
   ];
 
 }

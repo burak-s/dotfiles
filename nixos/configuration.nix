@@ -13,6 +13,7 @@
       ./vaultwarden.nix
       ./immich.nix
       ./others.nix
+      ./willgo.nix
     ];
 
   nix.settings.experimental-features = [
@@ -72,8 +73,8 @@
   # Use terminal instead of GUI
   systemd.defaultUnit = lib.mkForce "multi-user.target";
 
-  # Konsol kararmasin (eskiden 300 sn sonra ekran karariyordu)
-  boot.kernelParams = [ "consoleblank=0" ];
+  # tty1 idle'da 10 dk sonra kararsin (elektrik tuketimi icin)
+  boot.kernelParams = [ "consoleblank=600" ];
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -116,10 +117,11 @@
     };
   };
 
-  # Enable Bluetooth (an hci0 adapter is already detected on this machine).
+  # Bluetooth is DISABLED: the daemon never starts and the adapter
+  # is powered off at boot. Re-enable by flipping these back.
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = true;
+    powerOnBoot = false;
     settings.General = {
       # Battery level reporting for headsets/phones
       Experimental = true;
@@ -127,6 +129,9 @@
       FastConnectable = true;
     };
   };
+
+  # Keep bluetoothd from ever running (so the adapter stays off).
+  systemd.services.bluetooth.enable = false;
 
   # KDE Plasma Bluetooth applet + command line tools
   environment.systemPackages = with pkgs; [
@@ -180,17 +185,12 @@
   # services.openssh.enable = true;
   services.tailscale.enable = true;
 
-  services.logind.settings.Login = { 
+  # Kapak kapaninca sistem UYANIK kalsin, sadece ekran kapansin
+  # (masaustunden ssh ile erisiliyor, suspend olmaz)
+  services.logind.settings.Login = {
     HandleLidSwitch = "ignore";
     HandleLidSwitchExternalPower = "ignore";
     HandleLidSwitchDocked = "ignore";
-  };
-
-  systemd.sleep.settings.Sleep = {
-    AllowSuspend = "no";
-    AllowHibernation = "no";
-    AllowHybridSleep = "no";
-    AllowSuspendThenHibernate = "no";
   };
 
   powerManagement.enable = true;

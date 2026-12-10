@@ -10,14 +10,18 @@
     #   1) nix flake update            -> lock dosyasindaki rev'i yeniler
     #   2) asagidaki URL'ye yeni rev yaz
     # (ya da URL'yi "github:NixOS/nixpkgs/nixos-unstable" yapin.)
-    nixpkgs.url = "github:NixOS/nixpkgs/c56a87d8e41ce69bd2af57eb35dcc117a9dfca33";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Sadece bazi paketleri daha yeni surumden cekmek icin (orn. Immich 3.x):
     #   nixos/immich.nix icerisinde pkgs-unstable.immich kullaniliyor.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    # willgo server (yerel repo, nixosModules.willgo + paket)
+    # nixpkgs follow edilir (varsayilan davranis): host nixpkgs'i ile derlenir.
+    willgo.url = "path:/home/burak/repos/willgo-server";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, willgo, ... }:
     let
       system = "x86_64-linux";
     in
@@ -33,6 +37,7 @@
               config.allowUnfree = true;
             };
           })
+          willgo.nixosModules.default
           ./nixos/configuration.nix
         ];
       };

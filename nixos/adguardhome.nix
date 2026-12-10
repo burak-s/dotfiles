@@ -8,8 +8,11 @@
     # makes AdGuardHome crash at boot ("bind: cannot assign requested
     # address") and on every network flap. 0.0.0.0 always exists.
     # Clients still reach it at http://192.168.1.30:3000 and :53.
-    host = "0.0.0.0";
-    port = 3000;
+    # host/port secenekleri kaldirildi (deprecated); web UI adresi artik
+    # settings.http.address. 0.0.0.0: DHCP tamamlanmadan IP atanmadigindan
+    # specific address ile 'bind: cannot assign requested address' crash'i
+    # oluyordu; 0.0.0.0 her zaman var.
+    settings.http.address = "0.0.0.0:3000";
 
     # Nix is the source of truth: this yaml is regenerated from the
     # settings below on every service start. Change things HERE + rebuild,
