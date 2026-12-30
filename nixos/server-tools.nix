@@ -14,7 +14,11 @@
     ohMyZsh = {
       enable = true;
       theme = "eastwood";
-      plugins = [ "git" "kubectl" "docker" "docker-compose" "fzf" "man" ];
+      # oh-my-zsh docker plugin'i podman'in surumunu (6.x) eski Docker sanip
+      # store'daki 0444 _docker tamamlamasini cache'e kopyalamaya calisiyor ve
+      # "Erisim engellendi" veriyor. Podman/docker tamamlamalari zaten NixOS
+      # tarafindan site-functions'a kuruluyor.
+      plugins = [ "git" "kubectl" "docker-compose" "fzf" "man" ];
     };
     interactiveShellInit = ''
       source ${../config/zsh/common.zsh}
@@ -28,6 +32,7 @@
 
   environment.systemPackages = with pkgs; [
     git
+    keychain   # ssh-agent'te anahtar sifresini bir kez sorar
     fzf
     ripgrep
     btop       # CPU / RAM / süreç takibi

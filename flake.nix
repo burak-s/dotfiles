@@ -12,16 +12,18 @@
     # (ya da URL'yi "github:NixOS/nixpkgs/nixos-unstable" yapin.)
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Sadece bazi paketleri daha yeni surumden cekmek icin (orn. Immich 3.x):
+    # Sadece bazi paketleri daha yeni surumden cekmek icin (orn. Immich 4.x):
     #   nixos/immich.nix icerisinde pkgs-unstable.immich kullaniliyor.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # willgo server (yerel repo, nixosModules.willgo + paket)
-    # nixpkgs follow edilir (varsayilan davranis): host nixpkgs'i ile derlenir.
-    willgo.url = "path:/home/burak/repos/willgo-server";
+    # Antigravity CLI (agy); sadece CLI paketi kullaniliyor (IDE yok).
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, willgo, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, antigravity-nix, ... }:
     let
       system = "x86_64-linux";
     in
@@ -37,7 +39,11 @@
               config.allowUnfree = true;
             };
           })
-          willgo.nixosModules.default
+          ({ _module.args.googleAntigravityCli =
+            antigravity-nix.packages.${system}.google-antigravity-cli;
+          })
+          { disabledModules = [ "services/web-apps/immich.nix" ]; }
+          "${nixpkgs-unstable}/nixos/modules/services/web-apps/immich.nix"
           ./nixos/configuration.nix
         ];
       };

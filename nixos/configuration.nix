@@ -13,7 +13,6 @@
       ./vaultwarden.nix
       ./immich.nix
       ./others.nix
-      ./willgo.nix
     ];
 
   nix.settings.experimental-features = [
@@ -65,6 +64,35 @@
   # imlec" olusuyordu. SDDM MinimumVT=7 ayarini da yok sayiyor (log: "Using VT 1").
   services.displayManager.sddm.enable = false;
   services.desktopManager.plasma6.enable = true;
+
+  # Flatpak + Flathub: Discord gibi Nixpkgs'te sik bozulan uygulamalar icin.
+  # Uygulamayi bir kez kurmak yeterli:
+  #   flatpak install --user flathub com.discordapp.Discord
+  services.flatpak.enable = true;
+
+  # Flathub'u sadece kullanici deposuna ekle.
+  systemd.user.services.flatpak-flathub = {
+    description = "Add Flathub Flatpak remote (user)";
+    wantedBy = [ "default.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [ pkgs.flatpak ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+    '';
+  };
+
+  # Podman - sirket Docker imajlari icin; docker komutu podman'a yonlensin.
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
+    dockerSocket.enable = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
 
   # DM kapali oldugu icin NixOS bunu kendi de ekler; garanti olsun diye burada.
   systemd.targets.getty.wants = [ "autovt@tty1.service" ];
@@ -147,7 +175,7 @@
   users.users."burak" = {
     isNormalUser = true;
     description = "burak";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "podman" ];
     packages = with pkgs; [
       kdePackages.kate
     #  thunderbird
@@ -158,8 +186,12 @@
   programs.firefox.enable = true;
 
   # Login'de ssh-agent baslat; anahtar sifresi boot basina bir kez sorulur
-  # (AddKeysToAgent ile ~/.ssh/config birlesince).
+  # (keychain + AddKeysToAgent ile ~/.ssh/config birlesince).
   programs.ssh.startAgent = true;
+
+  # Plasma/tty oturumu kapansa da user systemd (ve ssh-agent) yasasin;
+  # boylece yuklu anahtar reboot'a kadar agent'ta kalir.
+  users.users.burak.linger = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

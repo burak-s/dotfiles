@@ -23,8 +23,8 @@ in
   services.immich = {
     enable = true;
 
-    # 26.05 kanalındaki Immich 2.7.5 insecure işaretli (2.x bakım dışı + CVE).
-    # Immich'i nixos-unstable'daki 3.x'ten çekiyoruz; sistem 26.05 kalır.
+    # Immich'i nixos-unstable'daki 4.x'ten çekiyoruz; sistem 26.11 kalır.
+    # (nixos-unstable'ın immich NixOS modülü de flake.nix üzerinden içeri alınır.)
     package = pkgs-unstable.immich;
 
     # Fotoğraf kütüphanesi konumu (varsayılan /var/lib/immich).
@@ -49,6 +49,10 @@ in
     # DB şifresi gerekmez: modül varsayılan olarak unix socket
     # (/run/postgresql) üzerinden bağlanır.
   };
+
+  # Immich 4, PostgreSQL 19 önerir. services.immich.database.package
+  # bu değeri config.services.postgresql.package üzerinden otomatik devralır.
+  services.postgresql.package = pkgs.postgresql_19;
 
   # --- Tailscale Serve: https://nixos.<tailnet>.ts.net:8443 -> 127.0.0.1:2283 ---
   # tailscaled durumu /var/lib/tailscale'de kalıcı olduğu için serve
