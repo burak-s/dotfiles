@@ -29,3 +29,20 @@ path=("$HOME/.local/bin" $path)
 [[ -d "$HOME/go/bin" ]] && path=("$HOME/go/bin" $path)
 # .zshenv icindeki kosulsuz Cargo source yerine guvenli kontrol.
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+
+goinstall() {
+    local v="${1:?Usage: goinstall VERSION}"
+    local arch="amd64"
+
+    case "$(uname -m)" in
+        x86_64) arch="amd64" ;;
+        aarch64|arm64) arch="arm64" ;;
+        *) echo "Unsupported architecture"; return 1 ;;
+    esac
+
+    curl -fsSL "https://go.dev/dl/go${v}.linux-${arch}.tar.gz" -o /tmp/go.tar.gz &&
+    sudo rm -rf /usr/local/go &&
+    sudo tar -xzf /tmp/go.tar.gz -C /usr/local &&
+    rm /tmp/go.tar.gz &&
+    /usr/local/go/bin/go version
+}

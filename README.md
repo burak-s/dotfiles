@@ -5,10 +5,11 @@ Kişisel NixOS, Neovim, tmux, zsh, Ghostty, Git ve Pi ayarlarım.
 ## Ortam
 
 - **NixOS** — flake tabanlı sistem yapılandırması, KDE Plasma, Tailscale, AdGuard Home ve Vaultwarden.
-- **Neovim 0.12+** — yerleşik `vim.pack`, LSP ve completion; Gruvbox, fzf-lua, Treesitter, Gitsigns ve Diffview. Go, Rust, JS/TS, Lua ve altyapı dosyaları için dil sunucuları.
+- **Neovim 0.12+** — yerleşik `vim.pack`, LSP ve completion; Zed One Dark (onedarkpro), fzf-lua, Treesitter, Gitsigns, Diffview ve `snacks.image`. Go, Rust, JS/TS, Lua ve altyapı dosyaları için dil sunucuları.
 - **tmux** — `Ctrl-a` prefix, Vim tarzı pane gezinmesi, Türkçe klavyeye uygun bölme tuşları ve pi popup.
 - **zsh** — Oh My Zsh / Eastwood, autosuggestions, syntax highlighting, fzf ve zoxide.
-- **Ghostty** — açık/koyu Gruvbox, JetBrains Mono ve clipboard kısayolları.
+- **Ghostty** — açık/koyu One Dark (Zed One Dark / Atom One Light), JetBrains Mono ve clipboard kısayolları.
+- **Debian sunucu** — `debian/packages.txt` beyan edilen manuel paket listesi; `debian/apply.sh` farkı raporlar, eksikleri kurar, fazlaları temizler.
 - **Pi** — model ve arayüz tercihleri, ortak agent kuralları ve yerel model yolu içermeyen ses ayarı şablonu. Kimlik bilgileri ve oturumlar dahil değildir.
 
 ## Araçlar
@@ -34,6 +35,9 @@ nixos/
 ├── adguardhome.nix
 ├── vaultwarden.nix
 └── experiments/
+debian/
+├── apply.sh       # Paket listesini uygula/denetle (--check, --prune)
+└── packages.txt   # Sunucudaki apt-mark showmanual listesi
 flake.nix
 flake.lock
 ```

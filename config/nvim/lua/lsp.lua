@@ -36,7 +36,10 @@ vim.lsp.config('lua_ls', {
   settings = {
     Lua = {
       diagnostics = { globals = { 'vim' } },
-      workspace = { checkThirdParty = false },
+      workspace = {
+        library = { vim.env.VIMRUNTIME },
+        checkThirdParty = false,
+      },
       telemetry = { enable = false },
     },
   },
@@ -138,9 +141,9 @@ local function format_buffer(buf, manual)
   local ids = {}
   for _, c in ipairs(clients) do ids[c.id] = true end
 
-  -- Biome da ts_ls de textDocument/formatting sunuyor. Ikisi birlikte calisirsa
-  -- ayni buffer iki kez farkli kurallarla formatlanir (Biome tab, tsserver bosluk).
-  -- Biome varsa formati o yapsin; ts_ls formattan cikarilir.
+  -- Biome da ts_ls/jsonls de textDocument/formatting sunuyor. Ikisi birlikte calisirsa
+  -- ayni buffer iki kez farkli kurallarla formatlanir (Biome tab, digerleri bosluk).
+  -- Biome varsa formati o yapsin; ts_ls ve jsonls formattan cikarilir.
   local has_biome = false
   for _, c in ipairs(clients) do
     if c.name == 'biome' then has_biome = true end
@@ -151,7 +154,7 @@ local function format_buffer(buf, manual)
     async = false,
     timeout_ms = 3000,
     filter = function(c)
-      return ids[c.id] == true and not (has_biome and c.name == 'ts_ls')
+      return ids[c.id] == true and not (has_biome and (c.name == 'ts_ls' or c.name == 'jsonls'))
     end,
   })
 end
@@ -160,6 +163,12 @@ vim.keymap.set('n', '<leader>uf', function()
   vim.g.autoformat = not vim.g.autoformat
   vim.notify('format on save: ' .. (vim.g.autoformat and 'on' or 'off'))
 end, { desc = 'Toggle format on save' })
+
+vim.keymap.set('n', '<leader>uh', function()
+  local enabled = not vim.lsp.inlay_hint.is_enabled()
+  vim.lsp.inlay_hint.enable(enabled)
+  vim.notify('inlay hints: ' .. (enabled and 'on' or 'off'))
+end, { desc = 'Toggle inlay hints' })
 
 -- ------------------------------------------------------------------ attach
 

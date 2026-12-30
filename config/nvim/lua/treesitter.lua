@@ -11,7 +11,7 @@ require('nvim-treesitter').install({
   'javascript', 'tsx', 'typescript', 'html', 'css',
   'json', 'yaml', 'toml', 'dockerfile', 'sql',
   -- the config itself + shell/CI
-  'lua', 'vim', 'vimdoc', 'markdown', 'markdown_inline', 'bash', 'gitignore',
+  'lua', 'vim', 'vimdoc', 'markdown', 'markdown_inline', 'bash', 'gitignore', 'nix',
 })
 
 -- Highlighting is NOT automatic. 0.12 bundles parsers for c/lua/markdown/query/vim/vimdoc.

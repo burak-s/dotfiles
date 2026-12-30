@@ -16,10 +16,6 @@
       "rev": "fd780920613e541cbdfac41bf711583ed49f9249",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
-    "gruvbox.nvim": {
-      "rev": "154eb5ff5b96d0641307113fa385eaf0d36d9796",
-      "src": "https://github.com/ellisonleao/gruvbox.nvim.git"
-    },
     "mason-lspconfig.nvim": {
       "rev": "00b5473cca4db5b410ff4bae724e3b6e21f2687f",
       "src": "https://github.com/mason-org/mason-lspconfig.nvim"
@@ -48,6 +44,10 @@
     "onedarkpro.nvim": {
       "rev": "24c806cb85c1f84d9faaff457cf7aa87c685a070",
       "src": "https://github.com/olimorris/onedarkpro.nvim"
+    },
+    "snacks.nvim": {
+      "rev": "f0b53692ffae53647b2cfd2627e8d9254994fa04",
+      "src": "https://github.com/folke/snacks.nvim"
     }
   }
 }

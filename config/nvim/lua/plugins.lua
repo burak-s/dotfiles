@@ -16,6 +16,7 @@ vim.pack.add({
   { src = gh('ibhagwan/fzf-lua') },
   { src = gh('akinsho/bufferline.nvim') },   -- açık dosyaları tıklanabilir sekmelerde göster
   { src = gh('nvim-tree/nvim-tree.lua') },    -- dosya agaci + git durum renkleri
+  { src = gh('folke/snacks.nvim') },        -- resim goruntuleme (Ghostty / Kitty grafik protokolu)
   { src = gh('echasnovski/mini.nvim') },
   { src = gh('olimorris/onedarkpro.nvim') }, -- tema: Zed'deki One Dark (Atom One Dark)
 })
@@ -217,6 +218,20 @@ require('nvim-tree').setup({
       quit_on_open = false,           -- dosya seçilince ağaç açık kalsın
       resize_window = true,
     },
+  },
+})
+
+-- Resim goruntuleme: Ghostty (Kitty grafik protokolu) + tmux allow-passthrough.
+-- Diger snacks modulleri varsayilan olarak kapali kalir.
+require('snacks').setup({
+  image = {
+    enabled = true,
+    doc = {
+      enabled = true, -- Markdown, HTML, JSX/TSX icindeki resimler
+      inline = true,
+      float = true,
+    },
+    math = { enabled = false }, -- LaTeX / tectonic gerekmiyor
   },
 })
 

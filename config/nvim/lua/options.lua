@@ -48,7 +48,7 @@ o.undofile = true
 o.autocomplete = true
 o.autocompletedelay = 150
 o.complete = '.,b'
-o.completeopt = { 'menuone', 'noselect', 'popup' }
+o.completeopt = { 'menuone', 'noselect', 'popup', 'fuzzy' }
 o.pumheight = 12
 
 -- Dosya agaci: nvim-tree (plugins.lua). netrw kaldirildi; disable_netrw=true.

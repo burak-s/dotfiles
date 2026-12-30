@@ -31,6 +31,7 @@
     gcc
     gnumake
     unzip
+    imagemagick # snacks.image: PNG disi formatlar (JPG/WebP/SVG) icin magick
     wl-clipboard
     xclip
 

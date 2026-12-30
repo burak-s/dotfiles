@@ -170,7 +170,7 @@ end
 vim.keymap.set('n', '<leader>gd', function() open_diff(nil, true) end, { desc = 'Dosya diff (index)' })
 vim.keymap.set('n', '<leader>gD', function() open_diff('HEAD', true) end, { desc = 'Dosya diff (HEAD, staged dahil)' })
 vim.keymap.set('n', '<leader>gv', function() open_diff() end, { desc = 'Repo diff (working tree)' })
-vim.keymap.set('n', '<leader>gV', function() open_diff() end, { desc = 'Repo diff (working tree)' })
+vim.keymap.set('n', '<leader>gV', function() open_diff('HEAD') end, { desc = 'Repo diff (HEAD, staged dahil)' })
 vim.keymap.set('n', '<leader>gL', function() open_diff('HEAD~1..HEAD') end, { desc = 'Diff last commit' })
 vim.keymap.set('n', '<leader>gh', '<Cmd>DiffviewFileHistory %<CR>', { desc = 'File history' })
 vim.keymap.set('n', '<leader>gH', '<Cmd>DiffviewFileHistory<CR>', { desc = 'Repo history' })

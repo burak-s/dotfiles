@@ -73,6 +73,15 @@ map('n', '<leader>ww', '<Cmd>write<CR>', { desc = 'Kaydet' })
 map('n', '<leader>wq', '<Cmd>wq<CR>', { desc = 'Kaydet ve cik' })
 map('n', '<leader>qq', '<Cmd>qa<CR>', { desc = 'Hepsini kapat' })
 
+-- --------------------------------------------------------- arama / diagnostic / araclar
+map('n', '<Esc>', '<Cmd>nohlsearch<CR>', { desc = 'Arama vurgusunu temizle' })
+map('n', '<leader>dn', function() vim.diagnostic.jump({ count = 1 }) end, { desc = 'Sonraki diagnostic' })
+map('n', '<leader>dp', function() vim.diagnostic.jump({ count = -1 }) end, { desc = 'Onceki diagnostic' })
+map('n', '<leader>uu', function()
+  vim.cmd.packadd('nvim.undotree')
+  vim.cmd.Undotree()
+end, { desc = 'Undo agaci (undotree)' })
+
 -- ------------------------------------------------------- meta / bakim
 map('n', '<leader>li', function()
   local names = vim.iter(vim.pack.get()):map(function(p) return p.spec.name end):totable()
@@ -97,10 +106,17 @@ map('n', '<leader>ld', '<Cmd>lua vim.diagnostic.setloclist()<CR>', { desc = 'Dia
 require('mini.clue').setup({
   triggers = { { mode = { 'n', 'x' }, keys = '<Leader>' } },
   clues = {
+    { mode = 'n', keys = '<Leader>a', desc = '+AI / pi' },
     { mode = 'n', keys = '<Leader>b', desc = '+Dosya sekmeleri' },
-    { mode = 'n', keys = '<Leader>f', desc = '+Ara' },
     { mode = 'n', keys = '<Leader>c', desc = '+Kod / LSP' },
+    { mode = 'n', keys = '<Leader>d', desc = '+Diagnostic / arama' },
+    { mode = 'n', keys = '<Leader>f', desc = '+Ara' },
     { mode = { 'n', 'x' }, keys = '<Leader>g', desc = '+Git' },
+    { mode = 'n', keys = '<Leader>l', desc = '+Bakim / plugin' },
+    { mode = 'n', keys = '<Leader>q', desc = '+Oturum / cikis' },
+    { mode = { 'n', 'x' }, keys = '<Leader>s', desc = '+Surround' },
+    { mode = 'n', keys = '<Leader>u', desc = '+Toggle / araclar' },
+    { mode = 'n', keys = '<Leader>w', desc = '+Kaydet' },
   },
   window = { delay = 350 },
 })
